@@ -169,7 +169,7 @@
 <header>
   <div class="logo">P</div>
   <h1 dir="ltr">PARK-KING</h1>
-  <span class="tag">גרסה 4.16</span>
+  <span class="tag">גרסה 4.17</span>
 </header>
 
 <main>
@@ -587,7 +587,13 @@
   function isCenter(zone){ return CENTER_ZONES.indexOf(zone) >= 0; }
 
   // מצב הכחול-לבן בקטע הנוכחי, עבור המשתמש. כשאין מידע ודאי: רמה unk, בלי תשובה.
+  // מקור הנתון (למשל צילום תמרור) מוצג בהסבר, כשהתשובה נשענת עליו
   function blueStatus(now, cur){
+    var r = blueStatus0(now, cur), bc = blueCfgFor(cur);
+    if(r && bc.src && bc.type !== "unknown" && r.level !== "unk" && !profile(cur.zone, cur.zb).ownZone) { r.sub = (r.sub ? r.sub + " " : "") + "מקור: " + bc.src + "."; r.src = bc.src; }
+    return r;
+  }
+  function blueStatus0(now, cur){
     var zone = cur.zone, pr = profile(zone, cur.zb), info = dayInfo(now), bc = blueCfgFor(cur), zl = zoneLabel(cur);
 
     if(!zone) return { level:"unk", badge:"אין מידע ודאי", main:"הקטע לא נמצא באזור חנייה", title:"אין לי מידע ודאי",
@@ -970,7 +976,7 @@
       var st = blueStatus(now, cur);
       var chLine = st.change ? esc(st.changeText) + ": " + esc(fmtAt(now, st.change)) + " (" + esc(fmtLeft(st.change - now)) + ")" : "";
       html += '<div class="status ' + st.level + '"><div class="s-label">בכחול-לבן כאן, עבורך, עכשיו</div><div class="s-main">' + esc(st.main) + '</div>' +
-              (chLine ? '<div class="s-sub">' + chLine + '</div>' : '') + '</div>';
+              (chLine ? '<div class="s-sub">' + chLine + '</div>' : '') + (st.src ? '<div class="s-sub muted">מקור: ' + esc(st.src) + '</div>' : '') + '</div>';
       html += remindHtml(cur, st, now);
       (st.warn || []).filter(Boolean).forEach(function(w){ html += '<div class="warn">⚠️ ' + esc(w) + '</div>'; });
       var rs = restrictions(cur), rsFull = rs.filter(function(f){ return f.full; }), rsNear = rs.filter(function(f){ return !f.full; });
